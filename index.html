@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Admin"><meta name="theme-color" content="#0d0e10"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="color-scheme" content="dark">
+<title>Admin BeBass</title>
+<style>
+  :root {
+    --fond: #0d0e10; --barre: #111316; --surface: #16181c; --surface2: #1d2025; --trait: #262a30;
+    --texte: #f1f2f4; --texte2: #a3a9b2; --texte3: #7d848e;
+    --accent: #f0b65a; --accent-f: rgba(240,182,90,.13);
+    --vert: #4fd08f; --vert-f: rgba(79,208,143,.13);
+    --orange: #f5a35c; --orange-f: rgba(245,163,92,.14);
+    --rouge: #ff7575; --rouge-f: rgba(255,117,117,.13);
+    --neutre-f: rgba(163,169,178,.13);
+    --rayon: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--fond); color: var(--texte);
+    font: 14.5px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; display: flex; overflow: hidden; }
+  ::selection { background: rgba(240,182,90,.32); color: #fff; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2b2f36; border-radius: 10px; border: 2px solid var(--fond); }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3f48; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+  /* Barre latérale */
+  aside { width: 228px; flex: none; background: var(--barre); border-right: 1px solid var(--trait);
+    display: flex; flex-direction: column; padding: 22px 12px 16px; }
+  .marque { padding: 0 10px 22px; }
+  .marque b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+  .marque span { color: var(--texte3); font-size: 12.5px; }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  nav button { appearance: none; border: 0; background: none; color: var(--texte2); font: inherit; cursor: pointer;
+    display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 10px; text-align: left;
+    transition: background .15s, color .15s; }
+  nav button svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round; }
+  nav button:hover { background: var(--surface); color: var(--texte); }
+  nav button.actif { background: var(--surface2); color: var(--texte); font-weight: 600; }
+  nav button.actif svg { stroke: var(--accent); }
+  nav .nb { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--texte2); background: var(--neutre-f);
+    border-radius: 20px; padding: 0 8px; line-height: 20px; }
+  nav .nb.alerte { color: var(--rouge); background: var(--rouge-f); }
+  .etat { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--trait); color: var(--texte3);
+    font-size: 12.5px; line-height: 1.4; }
+  .etat .l1 { display: flex; align-items: center; gap: 8px; color: var(--texte2); font-weight: 600; margin-bottom: 3px; }
+  .point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); flex: none; }
+  .etat.vieux .point { background: var(--rouge); }
+  .etat.vieux .l1 { color: var(--rouge); }
+
+  /* Contenu */
+  main { flex: 1; min-width: 0; overflow-y: auto; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 30px 34px 56px; }
+  section { display: none; }
+  section.actif { display: block; }
+  h1 { font-size: 24px; font-weight: 650; letter-spacing: -.02em; margin: 0 0 22px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 34px 0 12px; letter-spacing: -.005em; }
+  h2 .compte { color: var(--texte3); font-weight: 500; margin-left: 8px; }
+
+  .bandeau { display: flex; gap: 10px; align-items: flex-start; background: var(--rouge-f); color: #ffb3b3;
+    border: 1px solid rgba(255,117,117,.28); border-radius: 12px; padding: 11px 14px; margin-bottom: 12px; }
+  .bandeau svg { width: 17px; height: 17px; flex: none; margin-top: 1px; stroke: var(--rouge); fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .bandeau.info { background: var(--surface); color: var(--texte2); border-color: var(--trait); }
+
+  /* En-tête trésorerie */
+  .solde { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 8px; }
+  .solde .lib { color: var(--texte2); font-size: 13.5px; }
+  .solde .gros { font-size: 46px; font-weight: 650; letter-spacing: -.035em; line-height: 1.08; margin-top: 2px; }
+  .solde .gros.neg { color: var(--rouge); }
+  .comptes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .puce { background: var(--surface); border: 1px solid var(--trait); border-radius: 20px; padding: 4px 12px;
+    font-size: 13px; color: var(--texte2); }
+  .puce b { color: var(--texte); font-weight: 600; margin-left: 6px; }
+  .chiffres { display: flex; gap: 30px; }
+  .chiffres div { text-align: right; }
+  .chiffres .v { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+  .chiffres .v.plus { color: var(--vert); }
+  .chiffres .v.neg { color: var(--rouge); }
+  .chiffres .l { color: var(--texte3); font-size: 12.5px; }
+
+  .panneau { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); }
+  .graphe { margin-top: 24px; padding: 18px 8px 8px; }
+  .graphe .tete { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; padding: 0 12px 4px; }
+  .graphe .tete b { font-size: 15px; font-weight: 600; }
+  .graphe .tete span { color: var(--texte3); font-size: 12.5px; }
+  .graphe svg { display: block; width: 100%; }
+  .graphe text { font: 600 12.5px -apple-system, BlinkMacSystemFont, sans-serif; fill: var(--texte); font-variant-numeric: tabular-nums; }
+  .graphe text.axe { font-weight: 500; fill: var(--texte3); }
+  .graphe .trace { stroke-dasharray: var(--long); stroke-dashoffset: var(--long); animation: tracer 1.1s cubic-bezier(.16,1,.3,1) .1s forwards; }
+  @keyframes tracer { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .graphe .trace { animation: none; stroke-dashoffset: 0; } }
+
+  /* Lignes */
+  .lignes > .ligne + .ligne { border-top: 1px solid var(--trait); }
+  .ligne { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 3px 16px; padding: 14px 18px; align-items: baseline; }
+  .ligne.sans-date { grid-template-columns: minmax(0, 1fr) auto; }
+  .ligne .date { color: var(--texte3); font-size: 13px; white-space: nowrap; }
+  .ligne .titre { font-weight: 550; min-width: 0; }
+  .ligne .montant { text-align: right; font-weight: 600; white-space: nowrap; font-size: 15px; }
+  .ligne .montant.plus { color: var(--vert); }
+  .ligne .montant small { display: block; font-weight: 500; font-size: 12.5px; color: var(--texte3); }
+  .ligne .bas { grid-column: 2 / -1; min-width: 0; }
+  .ligne.sans-date .bas { grid-column: 1 / -1; }
+  .sous { color: var(--texte2); font-size: 13.5px; max-width: 72ch; }
+  .preuve { display: flex; gap: 7px; align-items: flex-start; color: var(--texte3); font-size: 12.5px; margin-top: 5px; max-width: 78ch; }
+  .preuve svg { width: 13px; height: 13px; flex: none; margin-top: 2px; stroke: var(--texte3); fill: none; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .pastille { display: inline-block; font-size: 11.5px; font-weight: 650; border-radius: 20px; padding: 1px 9px;
+    margin-left: 9px; vertical-align: 1px; white-space: nowrap; background: var(--neutre-f); color: var(--texte2); }
+  .p-sur, .p-trouve { background: var(--vert-f); color: var(--vert); }
+  .p-probable, .p-moyenne { background: var(--orange-f); color: var(--orange); }
+  .p-haute, .p-manquant { background: var(--rouge-f); color: var(--rouge); }
+  .etats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 7px; font-size: 13px; }
+  .etats .q { color: var(--texte3); background: var(--neutre-f); border-radius: 8px; padding: 2px 9px; }
+  .etats .r { color: var(--accent); background: var(--accent-f); border-radius: 8px; padding: 2px 9px; font-weight: 550; }
+  .etats .fl { color: var(--texte3); }
+  .action { margin-top: 7px; font-size: 13.5px; color: var(--texte); }
+  .action span { color: var(--texte3); }
+  .vide { color: var(--texte3); padding: 18px; }
+  .attention { display: flex; gap: 11px; align-items: flex-start; padding: 12px 18px; color: var(--texte2); font-size: 13.5px; }
+  .attention + .attention { border-top: 1px solid var(--trait); }
+  .attention svg { width: 16px; height: 16px; flex: none; margin-top: 2px; stroke: var(--orange); fill: none; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .attention span { max-width: 80ch; }
+
+  /* Points à décider : s'ouvrent au clic */
+  .decision + .decision { border-top: 1px solid var(--trait); }
+  .decision .tete { appearance: none; border: 0; background: none; color: inherit; font: inherit; width: 100%; text-align: left; cursor: pointer;
+    display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 15px 18px; border-radius: 0; transition: background .15s; }
+  .decision:first-child .tete { border-radius: var(--rayon) var(--rayon) 0 0; }
+  .decision:last-child:not(.ouvert) .tete { border-radius: 0 0 var(--rayon) var(--rayon); }
+  .decision .tete:hover { background: var(--surface2); }
+  .decision .tete .titre { font-weight: 550; }
+  .decision .tete .quand { color: var(--texte2); font-size: 13.5px; white-space: nowrap; }
+  .chevron { width: 16px; height: 16px; stroke: var(--texte3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .25s cubic-bezier(.16,1,.3,1); }
+  .decision.ouvert .chevron { transform: rotate(90deg); stroke: var(--accent); }
+  .decision .corps { padding: 2px 18px 20px 48px; }
+  .decision .detail { margin: 0 0 4px; color: var(--texte2); max-width: 72ch; }
+  .question { margin: 20px 0 10px; font-weight: 600; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+  .option { appearance: none; text-align: left; font: inherit; color: var(--texte); cursor: pointer; background: var(--surface2);
+    border: 1px solid var(--trait); border-radius: 12px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px;
+    transition: border-color .15s, background .15s, transform .15s; }
+  .option:hover { border-color: #4a505a; background: #23272d; }
+  .option:active { transform: scale(.985); }
+  .option.conseillee { border-color: rgba(240,182,90,.55); background: var(--accent-f); }
+  .option.conseillee:hover { border-color: var(--accent); }
+  .option .nom { font-weight: 600; }
+  .option .pour { display: block; font-size: 11.5px; font-weight: 600; color: var(--accent); margin-top: 1px; }
+  .option .effet { color: var(--texte2); font-size: 12.5px; line-height: 1.4; }
+  textarea { display: block; width: 100%; max-width: 640px; margin-top: 12px; background: var(--fond); color: var(--texte); font: inherit;
+    border: 1px solid var(--trait); border-radius: 10px; padding: 9px 12px; resize: vertical; caret-color: var(--accent); }
+  textarea::placeholder { color: var(--texte3); }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  .lien { appearance: none; border: 0; background: none; padding: 0; margin-top: 10px; font: inherit; font-size: 13px; color: var(--texte2);
+    cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .lien:hover { color: var(--texte); }
+  .ligne .montant .lien { margin-top: 0; font-weight: 500; }
+  .liens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .lien-ext { appearance: none; font: inherit; font-size: 13px; color: var(--texte); background: none; border: 1px solid var(--trait);
+    border-radius: 20px; padding: 4px 13px; cursor: pointer; transition: border-color .15s; }
+  .lien-ext:hover { border-color: #4a505a; }
+  .repondu .titre { color: var(--texte2); }
+  .preuve-simple { color: var(--texte3); font-size: 12.5px; margin-top: 6px; }
+  #message { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #2a1c1d; color: #ffb3b3;
+    border: 1px solid rgba(255,117,117,.4); border-radius: 12px; padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); z-index: 20; }
+
+  .source { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--texte3); font-size: 12.5px; }
+  .source .point { background: var(--texte3); }
+  .source.direct { color: var(--texte2); } .source.direct .point { background: var(--vert); }
+
+  /* Suites d'étapes (options et résultats du bot) */
+  .etapes { margin: 8px 0 0; padding-left: 20px; color: var(--texte2); font-size: 12.5px; line-height: 1.45; display: grid; gap: 3px; }
+  .etapes.faites { font-size: 13.5px; gap: 9px; margin-top: 10px; }
+  .etapes.faites b { font-weight: 650; font-size: 11.5px; border-radius: 20px; padding: 1px 9px; margin-right: 4px; background: var(--neutre-f); color: var(--texte2); }
+  .etapes.faites b.e-fait { background: var(--vert-f); color: var(--vert); }
+  .etapes.faites b.e-arelire { background: var(--orange-f); color: var(--orange); }
+  .etapes.faites b.e-impossible { background: var(--rouge-f); color: var(--rouge); }
+  .etapes.faites small { display: block; color: var(--texte3); font-size: 12.5px; margin-top: 3px; max-width: 72ch; }
+  .etapes.faites .lien-ext { display: block; margin-top: 7px; }
+
+  /* Sélecteur de sous-rubrique (Argent, Plus) */
+  .segments { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: 3px;
+    margin: -6px 0 22px; max-width: 520px; }
+  .segments button { appearance: none; border: 0; background: none; color: var(--texte2); font: inherit; font-size: 13.5px; cursor: pointer;
+    flex: 1; min-width: 0; min-height: 34px; padding: 0 8px; border-radius: 9px; white-space: nowrap; transition: background .15s, color .15s; }
+  .segments button:hover { color: var(--texte); }
+  .segments button.actif { background: var(--surface2); color: var(--texte); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  /* Accueil : une ligne par rubrique, qui y mène */
+  .raccourci { appearance: none; border: 0; background: none; color: inherit; font: inherit; width: 100%; text-align: left; cursor: pointer;
+    display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 14px; gap: 13px; align-items: center; padding: 13px 18px; min-height: 58px;
+    transition: background .15s; }
+  .raccourci + .raccourci { border-top: 1px solid var(--trait); }
+  .raccourci:first-child { border-radius: var(--rayon) var(--rayon) 0 0; }
+  .raccourci:last-child { border-radius: 0 0 var(--rayon) var(--rayon); }
+  .raccourci:hover { background: var(--surface2); }
+  .raccourci > svg:first-child { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .raccourci .chevron { width: 14px; height: 14px; }
+  .raccourci .nom { display: block; font-weight: 550; }
+  .raccourci .note { display: block; color: var(--texte3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .raccourci .note.alerte { color: var(--rouge); }
+  .raccourci .val { font-weight: 600; font-size: 15px; white-space: nowrap; text-align: right; }
+  .raccourci .val.neg { color: var(--rouge); }
+  /* Fiches (Société, Fiscal) */
+  .rang { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 4px 16px; padding: 12px 18px; }
+  .rang + .rang { border-top: 1px solid var(--trait); }
+  .rang .cle { color: var(--texte2); }
+  .rang .val { font-weight: 550; overflow-wrap: anywhere; }
+  .rang .val.vide { color: var(--texte3); font-weight: 400; }
+  .rang .val small { display: block; color: var(--texte3); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+  .avenir { color: var(--texte3); font-size: 13.5px; margin: 16px 2px 0; max-width: 72ch; }
+  .p-ajour { background: var(--vert-f); color: var(--vert); }
+  .p-enretard, .p-enerreur, .p-averifier, .p-atrier { background: var(--rouge-f); color: var(--rouge); }
+  .p-jointe, .p-dejajointe, .p-notedefrais { background: var(--vert-f); color: var(--vert); }
+  .p-enattente, .p-aenvoyer, .p-encours, .p-recue, .p-envoyee { background: var(--orange-f); color: var(--orange); }
+  .depot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px; margin-bottom: 12px; }
+  .depot .suivi:empty { display: none; }
+  .depot p { grid-column: 1 / -1; margin: 0 2px 2px; color: var(--texte2); font-size: 13.5px; }
+  .depot .option { display: flex; flex-direction: column; gap: 2px; }
+  .depot .option:nth-of-type(3) { grid-column: 1 / -1; }
+  .depot .option:disabled { opacity: .55; cursor: default; }
+  .depot .suivi { grid-column: 1 / -1; margin: 2px 2px 0; color: var(--texte3); font-size: 12.5px; min-height: 17px; }
+
+  /* Fenêtre étroite et téléphone : les cinq sections passent dans une barre en bas */
+  @media (max-width: 800px) {
+    .rang { grid-template-columns: 1fr; }
+    body { flex-direction: column; overflow: auto; }
+    aside { width: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px;
+      border-right: 0; border-bottom: 1px solid var(--trait); }
+    .marque { padding: 0; } .marque span { display: none; }
+    .etat { margin: 0; padding: 0; border: 0; text-align: right; min-width: 0; } .etat .l1 { margin: 0; justify-content: flex-end; }
+    #etat2 { display: none; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; flex-direction: row; gap: 0; background: rgba(13,14,16,.92);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--trait);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    nav button { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 0; min-height: 48px;
+      font-size: 11px; position: relative; }
+    nav button svg { width: 23px; height: 23px; }
+    nav button:hover, nav button.actif { background: none; }
+    nav button.actif { color: var(--accent); }
+    nav .nb, nav .nb.alerte { position: absolute; top: 1px; left: calc(50% + 7px); margin: 0; min-width: 18px; padding: 0 5px; line-height: 18px;
+      font-size: 11px; text-align: center; color: #2a0808; background: var(--rouge); }
+    main { overflow: visible; } .page { padding: 22px 18px calc(96px + env(safe-area-inset-bottom)); }
+    .solde .gros { font-size: 38px; }
+    .chiffres { width: 100%; gap: 26px; } .chiffres div { text-align: left; }
+    .ligne { grid-template-columns: minmax(0, 1fr) auto; } .ligne .date { grid-column: 1 / -1; } .ligne .bas { grid-column: 1 / -1; }
+    .segments { max-width: none; } .segments button { min-height: 40px; font-size: 13px; padding: 0 4px; }
+    .raccourci { padding: 13px 14px; gap: 11px; }
+    #message { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  }
+  /* ---- Version téléphone (ajoutée par mobile/construire.py) ---- */
+  html { background: var(--fond); -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: transparent; }
+  .saisie { position: fixed; inset: 0; z-index: 50; background: var(--fond); display: flex; align-items: center; justify-content: center;
+    padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+  .saisie form { width: 100%; max-width: 340px; }
+  .saisie h1 { margin: 0 0 26px; }
+  .saisie label { display: block; color: var(--texte2); font-size: 14px; margin-bottom: 8px; }
+  .saisie input { display: block; width: 100%; height: 50px; background: var(--surface); color: var(--texte); font: inherit; font-size: 17px;
+    border: 1px solid var(--trait); border-radius: 12px; padding: 0 14px; caret-color: var(--accent); }
+  .saisie input:focus { outline: none; border-color: var(--accent); }
+  .saisie .err { min-height: 20px; margin: 8px 0 6px; color: var(--rouge); font-size: 13.5px; }
+  .saisie button { appearance: none; width: 100%; height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: #1a1305;
+    font: inherit; font-size: 16px; font-weight: 650; }
+  .saisie button:disabled { opacity: .6; }
+  .saisie button.second { margin-top: 10px; background: none; color: var(--texte2); border: 1px solid var(--trait); font-weight: 550; }
+  .saisie .aide { color: var(--texte3); font-size: 13px; margin: 16px 0 0; }
+
+  @media (max-width: 800px) {
+    html, body { height: auto; min-height: 100%; }
+    body { display: block; overflow: visible; font-size: 15.5px; }
+    aside { position: sticky; top: 0; z-index: 10; display: flex; overflow: visible; background: var(--fond);
+      min-height: calc(56px + env(safe-area-inset-top));
+      padding: calc(10px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 10px calc(18px + env(safe-area-inset-left)); }
+    .marque b { font-size: 16px; }
+    .etat { display: block; font-size: 12.5px; }
+    nav { padding-left: calc(4px + env(safe-area-inset-left)); padding-right: calc(4px + env(safe-area-inset-right)); }
+    nav button { font-size: 11px; }
+    .page { padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 27px; margin-bottom: 16px; }
+    h2 { margin-top: 30px; }
+    .segments { margin-top: -2px; } .segments button { min-height: 44px; }
+    .solde { gap: 18px; } .solde .gros { font-size: 40px; }
+    .chiffres { width: 100%; gap: 26px; } .chiffres div { text-align: left; }
+    .graphe { padding: 16px 4px 6px; }
+    .ligne { padding: 13px 14px; gap: 3px 12px; }
+    .attention { padding: 12px 14px; }
+    .decision .tete { grid-template-columns: 16px minmax(0, 1fr); gap: 4px 10px; padding: 14px; min-height: 50px; }
+    .decision .tete .quand { grid-column: 2; white-space: normal; }
+    .decision .tete .quand:empty { display: none; }
+    .decision .corps { padding: 0 14px 18px; }
+    .options { grid-template-columns: 1fr; }
+    .option { padding: 13px 15px; min-height: 48px; }
+    textarea { font-size: 16px; }
+    .decision .corps .lien { padding: 10px 0; }
+    .lien-ext { padding: 10px 16px; font-size: 14.5px; }
+    .pastille { margin-left: 7px; }
+    #message { width: max-content; max-width: calc(100% - 32px); }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="marque"><b>BeBass</b><span>Administration</span></div>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="etat" id="etat"><div class="l1"><span class="point"></span><span id="etat1">Chargement…</span></div><div id="etat2"></div></div>
+</aside>
+<main><div class="page" id="page"></div></main>
+<div id="message" role="alert" hidden></div>
+
+<script>
+/* Admin BeBass, version téléphone.
+   Données : récupère donnees.enc, le déchiffre sur l'appareil avec le mot de passe, le passe à la page.
+   Réponses : chaque réponse à un point « à décider » est chiffrée ici avec le même mot de passe, puis rangée
+   dans un fichier (reponses.enc) du dépôt GitHub PRIVÉ. GitHub ne voit que du chiffré. Le Mac mini le relève
+   toutes les 5 minutes et l'écrit dans decisions.json, comme un clic dans l'app du Mac. */
+window.AdminMobile = (() => {
+  "use strict";
+  const KP = "admin-bebass-mdp", KC = "admin-bebass-paquet", KT = "admin-bebass-cle", KR = "admin-bebass-reponses";
+  const API = "https://api.github.com/repos/bebassprod-svg/admin-reponses/contents/reponses.enc";
+  const KJ = "admin-bebass-pieces", API_P = "https://api.github.com/repos/bebassprod-svg/admin-reponses/contents/pieces/";
+  const SITES = ["app.qonto.com", "mail.google.com", "calendar.google.com", "drive.google.com",
+    "www.impots.gouv.fr", "cfspro.impots.gouv.fr", "chorus-pro.gouv.fr", "portail.chorus-pro.gouv.fr"];
+  const lire = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const ecrire = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const locales = () => { try { return JSON.parse(lire(KR) || "{}") || {}; } catch (e) { return {}; } };
+  const garder = (o) => ecrire(KR, Object.keys(o).length ? JSON.stringify(o) : null);
+
+  /* ---------- Chiffrement (AES-256-GCM, clé tirée du mot de passe par PBKDF2-SHA256) ---------- */
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const b64e = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  async function cle(mdp, sel, usage) {
+    const cle0 = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sel, iterations: 600000, hash: "SHA-256" }, cle0, { name: "AES-GCM", length: 256 }, false, [usage]);
+  }
+  async function dechiffrer(paquet, mdp) {
+    if (paquet.v !== 1 || paquet.iter !== 600000) throw new Error("format");
+    const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(paquet.iv) }, await cle(mdp, b64(paquet.sel), "decrypt"), b64(paquet.ct));
+    return JSON.parse(new TextDecoder().decode(clair));
+  }
+  async function chiffrer(obj, mdp) {
+    const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await cle(mdp, sel, "encrypt"), new TextEncoder().encode(JSON.stringify(obj))));
+    return { v: 1, iter: 600000, sel: b64e(sel), iv: b64e(iv), ct: b64e(ct) };
+  }
+
+  /* ---------- Écrans de saisie (mot de passe, clé GitHub) ---------- */
+  let verrou = null;
+  function demander(erreur) {
+    if (!verrou) {
+      verrou = document.createElement("div"); verrou.className = "saisie";
+      verrou.innerHTML = '<form autocomplete="off"><h1>Admin BeBass</h1>' +
+        '<label for="mdp">Mot de passe des données</label>' +
+        '<input id="mdp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>' +
+        '<p class="err" role="alert"></p><button type="submit">Ouvrir</button>' +
+        '<p class="aide">C\'est celui que tu as rangé dans le Trousseau du Mac. Il reste sur cet appareil.</p></form>';
+      document.body.appendChild(verrou);
+      verrou.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const champ = verrou.querySelector("input"), bouton = verrou.querySelector("button");
+        if (!champ.value) return;
+        bouton.disabled = true; bouton.textContent = "Déchiffrement…";
+        ecrire(KP, champ.value);
+        await charger();
+        if (verrou) { bouton.disabled = false; bouton.textContent = "Ouvrir"; }
+      });
+    }
+    verrou.querySelector(".err").textContent = erreur || "";
+    if (erreur) { const c = verrou.querySelector("input"); c.value = ""; c.focus(); }
+  }
+  function fermer() { if (verrou) { verrou.remove(); verrou = null; } }
+
+  // Demande la clé GitHub une fois par appareil. Renvoie true si une clé plausible a été saisie.
+  function demanderCle(erreur) {
+    return new Promise((fin) => {
+      const boite = document.createElement("div"); boite.className = "saisie";
+      boite.innerHTML = '<form autocomplete="off"><h1>Répondre d\'ici</h1>' +
+        '<label for="cle">Clé GitHub des réponses</label>' +
+        '<input id="cle" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" required>' +
+        '<p class="err" role="alert"></p><button type="submit">Enregistrer la clé</button>' +
+        '<button type="button" class="second">Plus tard</button>' +
+        '<p class="aide">À saisir une fois sur cet appareil. Tes réponses partent chiffrées avec ton mot de passe, le Mac les reçoit sous 5 minutes.</p></form>';
+      document.body.appendChild(boite);
+      const err = boite.querySelector(".err"), champ = boite.querySelector("input");
+      err.textContent = erreur || ""; champ.focus();
+      boite.querySelector(".second").onclick = () => { boite.remove(); fin(false); };
+      boite.querySelector("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const t = champ.value.trim();
+        if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) { err.textContent = "Ce n'est pas une clé GitHub (elle commence par github_pat_)."; return; }
+        ecrire(KT, t); boite.remove(); fin(true);
+      });
+    });
+  }
+
+  /* ---------- Réponses : envoi chiffré vers le dépôt privé ---------- */
+  let envoiEnCours = false;
+  async function envoyer(essais) {
+    const tok = lire(KT), mdp = lire(KP), loc = locales();
+    const attente = Object.values(loc).filter((r) => !r.envoye);
+    if (!attente.length) return true;
+    if (!tok || !mdp) throw new Error("cle");
+    if (envoiEnCours) return false;
+    envoiEnCours = true; essais = essais || 0;
+    const h = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    try {
+      let sha = null, dist = { v: 1, reponses: {} };
+      const r = await fetch(API + "?t=" + Date.now(), { headers: h, cache: "no-store" });
+      if (r.status === 401 || r.status === 403) throw new Error("cle");
+      if (r.status === 200) {
+        const j = await r.json(); sha = j.sha;
+        const lu = await dechiffrer(JSON.parse(atob(j.content.replace(/\n/g, ""))), mdp);
+        if (lu && lu.reponses) dist = lu;
+      } else if (r.status !== 404) throw new Error("http " + r.status);
+      for (const rep of attente) {
+        const { envoye, ...net } = rep, deja = dist.reponses[rep.id];
+        if (!deja || Date.parse(deja.date) < Date.parse(rep.date)) dist.reponses[rep.id] = net;
+      }
+      const corps = JSON.stringify(await chiffrer(dist, mdp));
+      const p = await fetch(API, { method: "PUT", headers: h, body: JSON.stringify(Object.assign({ message: "Réponses", content: btoa(corps) }, sha ? { sha } : {})) });
+      if ((p.status === 409 || p.status === 422) && essais < 2) { envoiEnCours = false; return envoyer(essais + 1); } // modifié ailleurs entre-temps
+      if (p.status === 401 || p.status === 403 || p.status === 404) throw new Error("cle");
+      if (!p.ok) throw new Error("http " + p.status);
+      const fait = new Date().toISOString(), apres = locales();
+      for (const rep of attente) if (apres[rep.id] && apres[rep.id].date === rep.date) apres[rep.id].envoye = fait;
+      garder(apres);
+      return true;
+    } finally { envoiEnCours = false; }
+  }
+  function expliquer(e) {
+    if (e && e.message === "cle") { ecrire(KT, null); return "Clé GitHub refusée ou expirée. Ta réponse reste sur cet appareil : redonne la clé pour l'envoyer."; }
+    if (e && e.name === "OperationError") return "Les réponses en ligne sont chiffrées avec un autre mot de passe : rien n'a été envoyé.";
+    return "Pas de réseau : ta réponse est gardée ici et partira à la prochaine ouverture.";
+  }
+  async function decider(corps) {
+    if (!lire(KT) && !(await demanderCle())) throw new Error("Réponse non enregistrée : il faut d'abord la clé GitHub.");
+    const date = new Date().toISOString();
+    const rep = corps.annuler ? { id: corps.id, annule: true, date }
+      : { id: corps.id, titre: corps.titre || "", choix_id: corps.choix_id || "", choix: corps.choix || "", type: corps.type === "demande" ? "demande" : "info",
+          effet: corps.effet || "", note: corps.note || "", date, etat: "à traiter", origine: "téléphone" };
+    const loc = locales(); loc[rep.id] = rep; garder(loc); affiche = null;
+    try { await envoyer(); } catch (e) { alerteLocale(expliquer(e)); }
+    affiche = null;
+  }
+  // Affiche tout de suite les réponses données ici, en attendant que le Mac les ait reçues et republiées.
+  function superposer(d) {
+    const loc = locales(), publie = Date.parse(d._publie || "") || 0;
+    let menage = false;
+    d._decisions = d._decisions || {};
+    for (const [id, r] of Object.entries(loc)) {
+      if (r.envoye && publie > Date.parse(r.envoye) + 60000) { delete loc[id]; menage = true; continue; } // le Mac l'a reçue : sa version fait foi
+      if (r.annule) delete d._decisions[id];
+      else d._decisions[id] = Object.assign({}, r, r.envoye ? {} : { _attente: true });
+    }
+    if (menage) garder(loc);
+    return d;
+  }
+
+  /* ---------- Pièces : photo d'une facture, réduite puis chiffrée ici, déposée dans le dépôt privé ---------- */
+  const enRoute = () => { try { return JSON.parse(lire(KJ) || "{}") || {}; } catch (e) { return {}; } };
+  async function reduire(f) {
+    if (f.type === "application/pdf") {
+      if (f.size > 4 * 1024 * 1024) throw new Error("Ce PDF dépasse 4 Mo : envoie plutôt une photo.");
+      return { type: "application/pdf", octets: new Uint8Array(await f.arrayBuffer()) };
+    }
+    let img;
+    try { img = await createImageBitmap(f, { imageOrientation: "from-image" }); }
+    catch (e) { try { img = await createImageBitmap(f); } catch (e2) { throw new Error("Cette image ne peut pas être lue ici."); } }
+    const r = Math.min(1, 2200 / Math.max(img.width, img.height));
+    const toile = document.createElement("canvas"); toile.width = Math.round(img.width * r); toile.height = Math.round(img.height * r);
+    toile.getContext("2d").drawImage(img, 0, 0, toile.width, toile.height);
+    const blob = await new Promise((fin) => toile.toBlob(fin, "image/jpeg", 0.85));
+    if (!blob) throw new Error("Cette image ne peut pas être préparée ici.");
+    return { type: "image/jpeg", octets: new Uint8Array(await blob.arrayBuffer()) };
+  }
+  async function piece(fichier, mode) {
+    if (!lire(KT) && !(await demanderCle())) throw new Error("Pièce non envoyée : il faut d'abord la clé GitHub.");
+    const tok = lire(KT), mdp = lire(KP);
+    if (!mdp) throw new Error("Rouvre l'app et donne le mot de passe avant d'envoyer une pièce.");
+    const { type, octets } = await reduire(fichier);
+    const q = new Date(), deux = (n) => String(n).padStart(2, "0");
+    const id = q.getFullYear() + deux(q.getMonth() + 1) + deux(q.getDate()) + "-" + deux(q.getHours()) + deux(q.getMinutes()) + deux(q.getSeconds()) + "-" +
+      Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => x.toString(16).padStart(2, "0")).join("");
+    mode = ["frais", "auto"].includes(mode) ? mode : "pro";
+    const paquet = await chiffrer({ id, mode, type, date: q.toISOString(), donnees: b64e(octets) }, mdp);
+    let p;
+    try {
+      p = await fetch(API_P + id + ".enc", { method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+        body: JSON.stringify({ message: "Pièce", content: btoa(JSON.stringify(paquet)) }) });
+    } catch (e) { throw new Error("Pas de réseau : la pièce n'est pas partie. Réessaie."); }
+    if (p.status === 401 || p.status === 403 || p.status === 404) { ecrire(KT, null); throw new Error("Clé GitHub refusée ou expirée : la pièce n'est pas partie. Redonne la clé et réessaie."); }
+    if (!p.ok) throw new Error("GitHub a refusé la pièce (" + p.status + "). Réessaie.");
+    const loc = enRoute(); loc[id] = { id, mode, recue: q.toISOString(), etat: "envoyée", detail: "Partie du téléphone, en route vers le Mac." };
+    ecrire(KJ, JSON.stringify(loc)); affiche = null;
+  }
+  // Affiche les pièces envoyées d'ici tant que le Mac ne les a pas encore dans sa liste.
+  function superposerPieces(d) {
+    const loc = enRoute(), connues = new Set((d._pieces || []).map((x) => x.id));
+    let menage = false;
+    for (const id of Object.keys(loc)) if (connues.has(id) || Date.now() - Date.parse(loc[id].recue) > 3 * 864e5) { delete loc[id]; menage = true; }
+    if (menage) ecrire(KJ, Object.keys(loc).length ? JSON.stringify(loc) : null);
+    d._pieces = Object.values(loc).sort((a, b) => b.recue.localeCompare(a.recue)).concat(d._pieces || []);
+    return d;
+  }
+
+  /* ---------- Données ---------- */
+  let affiche = null, enCours = false;
+  async function charger() {
+    if (enCours) return; enCours = true;
+    try {
+      let texte = null, horsLigne = false;
+      try {
+        const r = await fetch("donnees.enc?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) throw new Error("reseau");
+        texte = await r.text(); JSON.parse(texte); ecrire(KC, texte);
+      } catch (e) { texte = lire(KC); horsLigne = true; }
+      if (!texte) { fermer(); rendre({ erreur: "Aucune donnée reçue pour l'instant. Vérifie le réseau, puis rouvre l'app." }); return; }
+      const mdp = lire(KP);
+      if (!mdp) { demander(); return; }
+      if (!horsLigne && lire(KT)) { try { await envoyer(); } catch (e) { if (e && e.message === "cle") ecrire(KT, null); } }  // réponses restées en attente
+      const signature = texte + "|" + horsLigne + "|" + (lire(KR) || "") + "|" + (lire(KJ) || "");
+      if (signature === affiche) { fermer(); return; }
+      let d;
+      try { d = await dechiffrer(JSON.parse(texte), mdp); }
+      catch (e) {
+        if (e && e.name === "OperationError") { ecrire(KP, null); demander("Mot de passe incorrect."); }
+        else { fermer(); rendre({ erreur: "Données illisibles. Elles seront remplacées à la prochaine mise à jour." }); }
+        return;
+      }
+      fermer();
+      if (horsLigne) d.source = "Hors ligne, derniers chiffres reçus";
+      rendre(superposerPieces(superposer(d)));
+      affiche = texte + "|" + horsLigne + "|" + (lire(KR) || "") + "|" + (lire(KJ) || "");
+    } finally { enCours = false; }
+  }
+
+  function ouvrir(url) {
+    let u; try { u = new URL(url); } catch (e) { return; }
+    if (u.protocol !== "https:" || !SITES.includes(u.hostname)) return alerteLocale("Ce lien n'est pas dans la liste des sites autorisés.");
+    window.open(u.href, "_blank", "noopener,noreferrer");
+  }
+
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") charger(); });
+  if ("serviceWorker" in navigator) {
+    const avait = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (avait && !window.__recharge) { window.__recharge = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {});
+  }
+  return { charger, ouvrir, decider, piece };
+})();
+</script>
+<script>
+const ICONES = {
+  tresorerie: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.5A2.5 2.5 0 0 1 3 7.5Z"/><path d="M16.5 13.75h.01"/>',
+  decider: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2h.01"/>',
+  ventes: '<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A1.5 1.5 0 0 1 6 19V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4"/><path d="M9 12.5h6M9 16h4"/>',
+  justificatifs: '<path d="M20 11.5 12.6 19a4.6 4.6 0 0 1-6.5-6.5l7.8-7.8a3.1 3.1 0 0 1 4.4 4.4l-7.7 7.7a1.6 1.6 0 0 1-2.3-2.3l7-7"/>',
+  echeances: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  accueil: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+  societe: '<path d="M4.5 20.5V5A1.5 1.5 0 0 1 6 3.5h7A1.5 1.5 0 0 1 14.5 5v15.5"/><path d="M14.5 9.5H18a1.5 1.5 0 0 1 1.5 1.5v9.5"/><path d="M3 20.5h18"/><path d="M8 7.5h3M8 11h3M8 14.5h3"/>',
+  achats: '<path d="M5.5 8h13l-1 11a1.6 1.6 0 0 1-1.6 1.5H8.1A1.6 1.6 0 0 1 6.5 19l-1-11Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  fiscal: '<path d="M12 3.5 3.5 8v1.5h17V8L12 3.5Z"/><path d="M6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17"/><path d="M4.5 17h15M3.5 20.5h17"/>',
+  projets: '<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V7Z"/>',
+  robots: '<rect x="5" y="8" width="14" height="11.5" rx="2.6"/><path d="M12 8V4.6"/><path d="M12 4h.01"/><path d="M9.4 12.8h.01M14.6 12.8h.01"/><path d="M9.5 16h5"/><path d="M2.6 12.5v3M21.4 12.5v3"/>',
+  alerte: '<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5"/><path d="M12 17.2h.01"/>',
+  coche: '<path d="M4 12.5 9.5 18 20 6.5"/>',
+  pieces: '<path d="M4 9a1.5 1.5 0 0 1 1.5-1.5h2.2L9.2 5h5.6l1.5 2.5h2.2A1.5 1.5 0 0 1 20 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5V9Z"/><circle cx="12" cy="13" r="3.3"/>',
+  plus: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/>'
+};
+const svg = (nom) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[nom] + '</svg>';
+// Cinq sections (barre du bas au téléphone, barre latérale sur le Mac). Argent et Plus regroupent plusieurs rubriques.
+const SECTIONS = [["accueil", "Accueil", "accueil"], ["decider", "Décider", "decider"], ["argent", "Argent", "tresorerie"],
+  ["pieces", "Pièces", "pieces"], ["plus", "Plus", "plus"]];
+const GROUPES = { argent: [["tresorerie", "Trésorerie"], ["ventes", "Ventes"], ["achats", "Achats"], ["echeances", "Échéances"]],
+  plus: [["fiscal", "Fiscal"], ["projets", "Projets"], ["societe", "Société"], ["robots", "Robots"]] };
+const NOMS = { ventes: "Ventes", achats: "Achats", echeances: "Échéances", fiscal: "Fiscal et social", projets: "Projets", robots: "Robots" };
+const groupeDe = id => Object.keys(GROUPES).find(g => GROUPES[g].some(([m]) => m === id));
+const FISCAL = /tva|cfe|ifer|imp[oô]t|urssaf|liasse|cotisation|dsn|fiscal|social|taxe/i;
+const QONTO = { unpaid: "impayée", paid: "payée", draft: "brouillon", canceled: "annulée", pending_approval: "en attente", approved: "accepté" };
+let actif = "accueil", sousVue = { argent: "tresorerie", plus: "fiscal" }, derniere = null, donnees = null;
+
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls;
+  if (txt !== undefined && txt !== null) e.textContent = txt; return e; };
+const icone = (nom) => { const s = el("span"); s.innerHTML = svg(nom); return s.firstChild; };
+const nombre = n => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
+const euro = n => (n === null || n === undefined || isNaN(n)) ? "—" : nombre(n);
+const court = n => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+const versDate = d => { if (!d) return null; const t = new Date(d.length <= 10 ? d + "T00:00:00" : d); return isNaN(t) ? null : t; };
+const jour = (d, an) => { const t = versDate(d); if (!t) return d || "";
+  return t.toLocaleDateString("fr-FR", an ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
+const cle = s => (s || "").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
+const pastille = txt => { if (!txt) return null; const c = cle(txt);
+  const connu = ["sur", "probable", "incertain", "haute", "moyenne", "basse", "manquant", "trouve", "ajour", "enretard", "enerreur",
+    "jointe", "dejajointe", "notedefrais", "aenvoyer", "enattente", "encours", "recue", "envoyee", "averifier", "atrier"].find(k => c.startsWith(k));
+  return el("span", "pastille" + (connu ? " p-" + connu : ""), txt); };
+const somme = (xs, f) => (xs || []).filter(f || (() => true)).reduce((a, x) => a + (Number(x.montant) || 0), 0);
+const pl = (n, mot, mots) => n + " " + (n > 1 ? (mots || mot + "s") : mot);
+const vide = x => x === null || x === undefined || x === "";
+const aujourdhui = () => { const x = new Date(); x.setHours(0, 0, 0, 0); return x; };
+const parDate = xs => (xs || []).slice().sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+
+function ligne({ date, avecDate, titre, badge, montant, classeMontant, sousMontant, sous, etats, action, preuve }) {
+  const l = el("div", "ligne" + (avecDate ? "" : " sans-date"));
+  if (avecDate) l.appendChild(el("div", "date", date ? jour(date, true) : "Date inconnue"));
+  const t = el("div", "titre", titre || ""); const p = pastille(badge); if (p) t.appendChild(p); l.appendChild(t);
+  const m = el("div", "montant" + (classeMontant ? " " + classeMontant : ""), montant === undefined ? "" : montant);
+  if (sousMontant) m.appendChild(el("small", null, sousMontant)); l.appendChild(m);
+  const bas = el("div", "bas");
+  if (sous) bas.appendChild(el("div", "sous", sous));
+  if (etats && (etats.qonto || etats.reel)) { const e = el("div", "etats");
+    if (etats.qonto) e.appendChild(el("span", "q", "Qonto : " + (QONTO[etats.qonto] || etats.qonto)));
+    if (etats.qonto && etats.reel) e.appendChild(el("span", "fl", "→"));
+    if (etats.reel) e.appendChild(el("span", "r", "Réalité : " + etats.reel)); bas.appendChild(e); }
+  if (action) { const a = el("div", "action"); a.appendChild(el("span", null, "Action : ")); a.appendChild(document.createTextNode(action)); bas.appendChild(a); }
+  if (preuve) { const pr = el("div", "preuve"); pr.appendChild(icone("coche")); pr.appendChild(el("span", null, preuve)); bas.appendChild(pr); }
+  if (bas.childNodes.length) l.appendChild(bas);
+  return l;
+}
+function bloc(parent, titre, items, rendu, vide) {
+  const h = el("h2", null, titre); if (items && items.length) h.appendChild(el("span", "compte", items.length)); parent.appendChild(h);
+  const p = el("div", "panneau lignes");
+  if (!items || !items.length) p.appendChild(el("div", "vide", vide)); else items.forEach(i => p.appendChild(rendu(i)));
+  parent.appendChild(p);
+}
+// Tout ce qui a une date, dans un seul calendrier. « dans » = nombre de jours d'ici là.
+function calendrier(d) {
+  const t = d.tresorerie || {}, v = d.ventes || {}, xs = [], j0 = aujourdhui().getTime();
+  const mots = s => (s || "").toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(m => m.length >= 4);
+  (d.echeances || []).forEach(e => xs.push({ date: e.date, type: "Échéance", titre: e.objet, montant: e.montant, certitude: e.certitude, sous: e.source ? "Source : " + e.source : null }));
+  (t.sorties || []).forEach(e => { const m = mots(e.libelle);
+    if (xs.some(x => x.type === "Échéance" && x.date === e.date && mots(x.titre).some(w => m.includes(w)))) return;  // déjà listée comme échéance
+    xs.push({ date: e.date, type: "Sortie", titre: e.libelle, montant: e.montant, signe: "− ", certitude: e.certitude }); });
+  (t.entrees || []).forEach(e => xs.push({ date: e.date, type: "Entrée", titre: e.libelle, montant: e.montant, signe: "+ ",
+    plus: !cle(e.certitude).startsWith("incertain"), certitude: e.certitude }));
+  (v.devis || []).forEach(e => { if (e.expire && !xs.some(x => x.type === "Échéance" && x.date === e.expire && e.numero && (x.titre || "").includes(e.numero))) xs.push({ date: e.expire, type: "Devis", titre: "Fin de validité du devis " + [e.numero, e.client].filter(Boolean).join(" · "), montant: e.montant }); });
+  (d.a_decider || []).forEach(p => { if (p.echeance) xs.push({ date: p.echeance, type: "Décision", titre: p.titre, certitude: p.urgence ? "urgence " + p.urgence : null }); });
+  return parDate(xs.filter(x => versDate(x.date))).map(x => Object.assign(x, { dans: Math.round((versDate(x.date).getTime() - j0) / 864e5) }));
+}
+function fiche(parent, section) {
+  parent.appendChild(el("h2", null, section.titre)); const pa = el("div", "panneau");
+  (section.lignes || []).forEach(l => { const r = el("div", "rang"); r.appendChild(el("div", "cle", l.cle));
+    const val = el("div", "val" + (vide(l.valeur) ? " vide" : ""), vide(l.valeur) ? "à compléter" : /^\d{4}-\d{2}-\d{2}$/.test(l.valeur) ? jour(l.valeur, true) : l.valeur);
+    if (l.source) val.appendChild(el("small", null, l.source)); r.appendChild(val); pa.appendChild(r); });
+  parent.appendChild(pa);
+}
+// Téléphone seulement : photographier une facture ou un ticket. La photo part chiffrée vers le Mac, le bot la rogne,
+// la range dans le dossier Facture et la joint à l'opération Qonto.
+function depot(parent) {
+  if (!MOBILE) return;
+  const pa = el("div", "panneau depot"); pa.appendChild(el("p", null, "Photographie une facture ou un ticket : le bot la rogne, la classe et la dépose pour l'envoi dans Qonto."));
+  const suivi = el("div", "suivi", depot.message || ""); suivi.setAttribute("role", "status");
+  const boutons = [["pro", "Payée avec le compte pro", "Carte ou virement Qonto"], ["frais", "Note de frais", "Payée avec ton argent"],
+    ["auto", "Je ne sais plus", "Le bot cherche l'opération dans Qonto. S'il n'y en a pas, il classe en note de frais."]].map(([mode, nom, effet]) => {
+    const b = el("button", "option" + (mode === "pro" ? " conseillee" : "")); b.type = "button";
+    b.appendChild(el("span", "nom", nom)); b.appendChild(el("span", "effet", effet));
+    b.onclick = () => { const champ = el("input"); champ.type = "file"; champ.accept = "image/*,application/pdf"; champ.hidden = true; pa.appendChild(champ);
+      champ.onchange = async () => { const f = champ.files && champ.files[0]; champ.remove(); if (!f) return;
+        boutons.forEach(x => x.disabled = true); suivi.textContent = "Chiffrement et envoi…";
+        try { await AdminMobile.piece(f, mode); depot.message = "Envoyée. Le Mac la reçoit sous une minute, le classement prend 2 à 3 minutes."; }
+        catch (e) { depot.message = ""; alerteLocale(e.message || "Envoi impossible."); }
+        derniere = null; await charger(); if (donnees) rendre(donnees); };
+      champ.click(); };
+    pa.appendChild(b); return b; });
+  pa.appendChild(suivi); parent.appendChild(pa);
+}
+function listePieces(parent, xs, titre) {
+  bloc(parent, titre || "Pièces envoyées", xs, i => ligne({ avecDate: true, date: (i.date || i.recue || "").slice(0, 10), titre: i.fournisseur || (i.mode === "frais" ? "Note de frais" : "Pièce") , badge: i.etat,
+    montant: vide(i.montant) ? "" : (i.devise && i.devise !== "EUR" ? String(i.montant).replace(".", ",") + " " + i.devise : euro(i.montant)),
+    sousMontant: i.operation ? "Qonto : " + i.operation : null,
+    sous: i.chemin ? "Rangée dans Facture / " + i.chemin.split("/").join(" / ") : null, preuve: i.detail }), "Aucune pièce envoyée depuis le téléphone.");
+}
+function bandeau(parent, txt, info) { const b = el("div", "bandeau" + (info ? " info" : "")); if (!info) b.appendChild(icone("alerte"));
+  b.appendChild(el("span", null, txt)); parent.appendChild(b); }
+
+function graphe(parent, total, quand, prevision) {
+  const pts = [{ lib: "Aujourd'hui", date: quand, v: total }].concat((prevision || []).map(p => ({ lib: p.horizon, date: versDate(p.date), v: Number(p.solde_estime) })))
+    .filter(p => !isNaN(p.v));
+  if (pts.length < 2) return;
+  const boite = el("div", "panneau graphe");
+  const tete = el("div", "tete"); tete.appendChild(el("b", null, "Prévision de trésorerie"));
+  tete.appendChild(el("span", null, "Entrées sûres et probables, sorties connues")); boite.appendChild(tete);
+  parent.appendChild(boite);
+  const etroit = boite.clientWidth < 520;  // téléphone : marges et libellés plus courts
+  const L = Math.max(etroit ? 300 : 420, boite.clientWidth - 16), H = 250, g = etroit ? 36 : 56, d = etroit ? 36 : 56, h = 42, b = 58;
+  if (etroit) pts[0].axe = "Auj.";
+  const t0 = pts[0].date ? pts[0].date.getTime() : 0, tn = pts[pts.length - 1].date ? pts[pts.length - 1].date.getTime() : 0;
+  const datesOk = pts.every(p => p.date) && tn > t0;
+  const x = (p, i) => g + (L - g - d) * (datesOk ? (p.date.getTime() - t0) / (tn - t0) : i / (pts.length - 1));
+  let min = Math.min(0, ...pts.map(p => p.v)), max = Math.max(0, ...pts.map(p => p.v)); if (max === min) max = min + 1;
+  const y = v => h + (H - h - b) * (1 - (v - min) / (max - min));
+  const P = pts.map((p, i) => [x(p, i), y(p.v)]);
+  const trace = P.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const aire = trace + " L" + P[P.length - 1][0].toFixed(1) + " " + y(0).toFixed(1) + " L" + P[0][0].toFixed(1) + " " + y(0).toFixed(1) + " Z";
+  let long = 0; for (let i = 1; i < P.length; i++) long += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  let s = '<svg viewBox="0 0 ' + L + ' ' + H + '" height="' + H + '" role="img" aria-label="Prévision de trésorerie : ' +
+    pts.map(p => p.lib + " " + court(p.v)).join(", ") + '">' +
+    '<defs><linearGradient id="deg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b65a" stop-opacity=".26"/><stop offset="1" stop-color="#f0b65a" stop-opacity="0"/></linearGradient></defs>' +
+    '<line x1="' + (g - 30) + '" x2="' + (L - d + 30) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#3a3f48" stroke-dasharray="3 5"/>' +
+    '<text class="axe" x="' + (g - 30) + '" y="' + (y(0) - 7) + '">0 €</text>' +
+    '<path d="' + aire + '" fill="url(#deg)"/>' +
+    '<path class="trace" style="--long:' + Math.ceil(long) + '" d="' + trace + '" fill="none" stroke="#f0b65a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  P.forEach((p, i) => {
+    const voisins = [pts[i - 1], pts[i + 1]].filter(Boolean);
+    const dessous = voisins.every(q => q.v > pts[i].v);  // creux : le chiffre passe sous le point
+    const neg = pts[i].v < 0, anc = i === 0 ? "start" : i === P.length - 1 ? "end" : "middle";
+    const tx = i === 0 ? p[0] - 6 : i === P.length - 1 ? p[0] + 6 : p[0];
+    s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="#16181c" stroke="' + (neg ? "#ff7575" : "#f0b65a") + '" stroke-width="2.4"/>' +
+      '<text x="' + tx + '" y="' + (dessous ? p[1] + 22 : p[1] - 13) + '" text-anchor="' + anc + '"' + (neg ? ' style="fill:#ff7575"' : "") + '>' + court(pts[i].v) + '</text>' +
+      '<text class="axe" x="' + tx + '" y="' + (H - 9) + '" text-anchor="' + anc + '">' + (pts[i].axe || pts[i].lib) + (pts[i].date && i && !etroit ? " · " + pts[i].date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "") + '</text>';
+  });
+  const c = el("div"); c.innerHTML = s + "</svg>"; boite.appendChild(c.firstChild);
+}
+
+const OPTIONS_COMMUNES = [
+  { id: "fait", libelle: "C'est déjà fait", type: "info", effet: "Le point sort de la liste. L'agent le vérifiera à son prochain passage." },
+  { id: "rappel", libelle: "Me le rappeler lundi", type: "info", effet: "Le point revient au prochain Point du lundi." },
+  { id: "ignorer", libelle: "Ignorer", type: "info", effet: "Le point sort de la liste, sans suite." }
+];
+const idPoint = p => p.id || cle(p.titre).slice(0, 60);
+// Version téléphone (mobile/construire.py) : les données arrivent chiffrées, les réponses repartent chiffrées.
+const MOBILE = !!window.AdminMobile;
+let ouvert = null;
+const notes = {};
+
+async function poster(chemin, corps) {
+  const r = await fetch(chemin, { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-BeBass": "1" }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erreur || "Échec de l'enregistrement.");
+  return j;
+}
+async function decider(corps) {
+  try { if (MOBILE) await AdminMobile.decider(corps); else await poster("/api/decision", corps); if (!corps.annuler) { ouvert = null; delete notes[corps.id]; } derniere = null; await charger(); }
+  catch (e) { alerteLocale(e.message); }
+}
+function alerteLocale(txt) { const z = document.getElementById("message"); z.textContent = txt; z.hidden = false; clearTimeout(alerteLocale.t); alerteLocale.t = setTimeout(() => z.hidden = true, 6000); }
+
+function point(p) {
+  const estOuvert = ouvert === p.id;
+  const boite = el("div", "decision" + (estOuvert ? " ouvert" : ""));
+  const tete = el("button", "tete"); tete.type = "button"; tete.setAttribute("aria-expanded", estOuvert ? "true" : "false");
+  tete.innerHTML = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const t = el("span", "titre", p.titre); const pa = pastille(p.urgence); if (pa) t.appendChild(pa); tete.appendChild(t);
+  tete.appendChild(el("span", "quand", p.echeance ? "avant le " + jour(p.echeance) : ""));
+  tete.onclick = () => { ouvert = estOuvert ? null : p.id; rendre(donnees); };
+  boite.appendChild(tete);
+  if (!estOuvert) return boite;
+
+  const corps = el("div", "corps");
+  if (p.detail) corps.appendChild(el("p", "detail", p.detail));
+  if (p.preuve) { const pr = el("div", "preuve"); pr.appendChild(icone("coche")); pr.appendChild(el("span", null, p.preuve)); corps.appendChild(pr); }
+  if ((p.liens || []).length) { const zl = el("div", "liens");
+    p.liens.forEach(l => { const b = el("button", "lien-ext", l.libelle); b.type = "button";
+      b.onclick = () => MOBILE ? AdminMobile.ouvrir(l.url) : poster("/api/ouvrir", { url: l.url }).catch(e => alerteLocale(e.message)); zl.appendChild(b); });
+    corps.appendChild(zl); }
+  corps.appendChild(el("div", "question", "Que veux-tu faire ?"));
+  const options = (p.options || []).concat(OPTIONS_COMMUNES.filter(c => !(p.options || []).some(o => o.id === c.id)));
+  const zo = el("div", "options");
+  const note = el("textarea"); note.rows = 2; note.placeholder = "Une précision pour l'agent (facultatif)"; note.value = notes[p.id] || "";
+  note.setAttribute("aria-label", "Précision pour l'agent"); note.oninput = () => notes[p.id] = note.value;
+  options.forEach((o, i) => { const b = el("button", "option" + (i === 0 && (p.options || []).length ? " conseillee" : "")); b.type = "button";
+    const haut = el("span", "nom", o.libelle); if (o.type === "demande") haut.appendChild(el("span", "pour", "l'agent prépare, tu valides")); b.appendChild(haut);
+    if (o.effet) b.appendChild(el("span", "effet", o.effet));
+    if ((o.etapes || []).length) { const ol = el("ol", "etapes"); o.etapes.forEach(x => ol.appendChild(el("li", null, x.libelle))); b.appendChild(ol); }
+    if (o.pas_avant && versDate(o.pas_avant) > new Date()) b.appendChild(el("span", "effet", "Le bot attendra le " + jour(o.pas_avant, true) + "."));
+    b.onclick = () => decider({ id: p.id, titre: p.titre, choix_id: o.id, choix: o.libelle, type: o.type, effet: o.effet, note: note.value.trim() });
+    zo.appendChild(b); });
+  corps.appendChild(zo);
+  corps.appendChild(note);
+  const seul = el("button", "lien", "Enregistrer seulement la note"); seul.type = "button";
+  seul.onclick = () => { if (!note.value.trim()) return alerteLocale("Écris d'abord une note."); decider({ id: p.id, titre: p.titre, choix_id: "note", choix: "", type: "demande", note: note.value.trim() }); };
+  corps.appendChild(seul);
+  boite.appendChild(corps);
+  return boite;
+}
+
+function rendre(d) {
+  donnees = d;
+  const page = document.getElementById("page"); page.textContent = "";
+  const nav = document.getElementById("nav"); nav.textContent = "";
+  const etat = document.getElementById("etat"), e1 = document.getElementById("etat1"), e2 = document.getElementById("etat2");
+  if (d.erreur) { etat.className = "etat vieux"; e1.textContent = "Pas de données"; e2.textContent = "";
+    page.appendChild(el("h1", null, "Admin BeBass")); bandeau(page, d.erreur, true); return; }
+
+  const t = d.tresorerie || {}, v = d.ventes || {}, soc = d._societe || {}, robots = d._robots || [];
+  // Soldes Qonto relevés en direct par le robot (s'il a la clé API). Sinon, ceux de la dernière analyse.
+  const direct = d._direct && (d._direct.comptes || []).length ? d._direct : null;
+  const comptes = direct ? direct.comptes : (t.comptes || []);
+  const ecart = !!direct && comptes.some(c => { const a = (t.comptes || []).find(x => x.nom === c.nom); return !a || Math.abs(Number(a.solde) - Number(c.solde)) > 0.5; });
+  const manquants = (d.justificatifs || []).filter(j => cle(j.etat).startsWith("manquant")).length;
+  const enAttente = (d.a_decider || []).filter(p => !(d._decisions || {})[idPoint(p)]).map(p => Object.assign({}, p, { id: idPoint(p) }));
+  const agenda = calendrier(d), fiscales = parDate((d.echeances || []).filter(e => FISCAL.test(e.objet || "")));
+  const robotsKo = robots.filter(r => r.etat === "en retard" || r.etat === "en erreur").length;
+  const aCompleter = (soc.sections || []).reduce((n, x) => n + (x.lignes || []).filter(l => vide(l.valeur)).length, 0);
+  const aRevoir = (d._pieces || []).filter(x => ["à vérifier", "à trier"].includes(x.etat)).length;
+  const nb = { decider: enAttente.length, pieces: aRevoir, plus: robotsKo };
+  const vue = GROUPES[actif] ? sousVue[actif] : actif;
+  const aller = id => { const g = groupeDe(id); if (g) { sousVue[g] = id; actif = g; } else actif = id;
+    rendre(d); document.querySelector("main").scrollTop = 0; window.scrollTo(0, 0); };
+  document.body.dataset.vue = actif;
+  SECTIONS.forEach(([id, nom, dessin]) => { const b = el("button", id === actif ? "actif" : ""); b.type = "button"; b.innerHTML = svg(dessin); b.appendChild(el("span", null, nom));
+    if (nb[id]) { const n = el("span", "nb alerte", nb[id]); n.setAttribute("aria-label", nb[id] + " à traiter"); b.appendChild(n); }
+    if (id === actif) b.setAttribute("aria-current", "page");
+    b.onclick = () => aller(id); nav.appendChild(b); });
+
+  const quand = versDate(d.maj); const age = quand ? (Date.now() - quand.getTime()) / 864e5 : Infinity;
+  etat.className = "etat" + (age > 8 ? " vieux" : "");
+  e1.textContent = !quand ? "Date inconnue" : age > 8 ? "Données anciennes" : "À jour";
+  e2.textContent = quand ? "Dernier passage le " + quand.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " à " +
+    quand.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + (d.source ? ". " + d.source : "") : "";
+  const sec = (id, titre) => { const g = groupeDe(id); const s = el("section", id === vue ? "actif" : "");
+    s.appendChild(el("h1", null, g ? SECTIONS.find(x => x[0] === g)[1] : titre));
+    if (g) { const z = el("div", "segments"); z.setAttribute("role", "tablist"); z.setAttribute("aria-label", "Rubriques");
+      GROUPES[g].forEach(([m, nom]) => { const b = el("button", m === id ? "actif" : "", nom); b.type = "button"; b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", m === id ? "true" : "false"); b.onclick = () => aller(m); z.appendChild(b); });
+      s.appendChild(z); }
+    if (age > 8 && quand) bandeau(s, "Dernier passage il y a " + Math.floor(age) + " jours : la tâche planifiée n'a pas tourné. Ces chiffres ne sont plus fiables.");
+    page.appendChild(s); return s; };
+
+  // Trésorerie
+  let s = sec("tresorerie", "Trésorerie");
+  const alertes = t.alertes || [];
+  const heure = x => { const q = versDate(x); return q ? q.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "?"; };
+  const analyse = quand ? quand.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " à " + heure(d.maj) : "date inconnue";
+  // Soldes en direct différents de l'analyse : les alertes de l'analyse ne sont plus affichées en rouge.
+  const avertir = parent => {
+    if (direct && direct.erreur) bandeau(parent, "Relevé Qonto en panne (" + direct.erreur + "). Derniers soldes lus à " + heure(direct.releve) + ".");
+    if (ecart) bandeau(parent, "Les soldes ont bougé depuis l'analyse du " + analyse + ". La prévision, les alertes et les points à décider datent de cette analyse.", true);
+    else if (alertes.length) bandeau(parent, alertes[0]);
+  };
+  const vieuxEnvoi = MOBILE && d._publie && (Date.now() - versDate(d._publie).getTime()) > 95 * 60000;
+  const source = !direct ? "Soldes à l'analyse du " + analyse
+    : vieuxEnvoi ? "Qonto : le Mac n'a rien envoyé depuis " + heure(d._publie) + ", ces soldes peuvent avoir changé"
+    : MOBILE ? "Qonto en direct" : "Qonto en direct, relevé à " + heure(direct.releve);
+  avertir(s);
+  const total = somme(comptes.map(c => ({ montant: c.solde })));
+  const p30 = (t.prevision || [])[0], s30 = p30 ? Number(p30.solde_estime) : NaN;
+  const blocSolde = (parent, complet) => { const tete = el("div", "solde"); const ga = el("div");
+    ga.appendChild(el("div", "lib", "Solde total des comptes")); ga.appendChild(el("div", "gros" + (total < 0 ? " neg" : ""), nombre(total)));
+    const cs = el("div", "comptes"); comptes.forEach(c => { const p = el("span", "puce", c.nom); p.appendChild(el("b", null, euro(c.solde))); cs.appendChild(p); });
+    ga.appendChild(cs); const src = el("div", "source" + (direct && !direct.erreur && !vieuxEnvoi ? " direct" : "")); src.appendChild(el("span", "point")); src.appendChild(el("span", null, source)); ga.appendChild(src); tete.appendChild(ga);
+    const ch = el("div", "chiffres");
+    const chiffre = (valeur, libelle, classe) => { const c = el("div"); c.appendChild(el("div", "v" + (classe ? " " + classe : ""), valeur)); c.appendChild(el("div", "l", libelle)); ch.appendChild(c); };
+    if (complet) { chiffre("+ " + nombre(somme(t.entrees, e => cle(e.certitude).startsWith("sur"))), "Entrées sûres attendues", "plus");
+      chiffre("− " + nombre(somme(t.sorties, e => !cle(e.certitude).startsWith("incertain"))), "Sorties connues (hors incertaines)"); }
+    else if (!isNaN(s30)) chiffre(court(s30), "Prévision dans 30 jours", s30 < 0 ? "neg" : "");
+    if (ch.childNodes.length) tete.appendChild(ch); parent.appendChild(tete); };
+  blocSolde(s, true);
+  if (vue === "tresorerie") graphe(s, total, quand, t.prevision);
+  const mouv = direct ? (direct.mouvements || []) : [];
+  if (direct) bloc(s, "Mouvements depuis l'analyse", mouv, m => ligne({ avecDate: true, date: m.date, titre: m.libelle, badge: m.en_attente ? "en attente" : null,
+    montant: (m.montant >= 0 ? "+ " : "− ") + euro(Math.abs(m.montant)), classeMontant: m.montant >= 0 ? "plus" : "", sousMontant: m.compte }), "Aucun mouvement depuis l'analyse.");
+  const attention = ecart ? alertes : alertes.slice(1);
+  if (attention.length) { s.appendChild(el("h2", null, ecart ? "Points d'attention à l'analyse" : "Points d'attention")); const pa = el("div", "panneau lignes");
+    attention.forEach(a => { const l = el("div", "attention"); l.appendChild(icone("alerte")); l.appendChild(el("span", null, a)); pa.appendChild(l); });
+    s.appendChild(pa); }
+  bloc(s, "Entrées attendues", parDate(t.entrees), i => ligne({ avecDate: true, date: i.date, titre: i.libelle, badge: i.certitude,
+    montant: i.montant === null || i.montant === undefined ? "non chiffré" : "+ " + euro(i.montant), classeMontant: cle(i.certitude).startsWith("incertain") ? "" : "plus",
+    sousMontant: cle(i.certitude).startsWith("incertain") ? "non compté" : null, preuve: i.preuve }), "Aucune entrée attendue.");
+  bloc(s, "Sorties prévues", parDate(t.sorties), i => ligne({ avecDate: true, date: i.date, titre: i.libelle, badge: i.certitude,
+    montant: i.montant === null || i.montant === undefined ? "non chiffré" : "− " + euro(i.montant), preuve: i.preuve }), "Aucune sortie connue.");
+
+  // À décider : chaque point s'ouvre, avec son détail et des options
+  s = sec("decider", "À décider");
+  const dec = d._decisions || {}, faites = d._traitees || {};
+  const points = (d.a_decider || []).map(p => Object.assign({}, p, { id: idPoint(p) }));
+  const attente = enAttente, repondus = points.filter(p => dec[p.id]);
+  const h = el("h2", null, "Ce qui attend ta décision"); if (attente.length) h.appendChild(el("span", "compte", attente.length)); s.appendChild(h);
+  const pa = el("div", "panneau lignes");
+  if (!attente.length) pa.appendChild(el("div", "vide", "Rien n'attend ta décision."));
+  attente.forEach(p => pa.appendChild(point(p)));
+  s.appendChild(pa);
+  if (repondus.length) {
+    const h2 = el("h2", null, "Tes réponses"); h2.appendChild(el("span", "compte", repondus.length)); s.appendChild(h2);
+    const pr = el("div", "panneau lignes");
+    repondus.forEach(p => { const r = dec[p.id], f = faites[p.id] && faites[p.id].date === r.date ? faites[p.id] : null;
+      const l = el("div", "ligne sans-date repondu"); l.appendChild(el("div", "titre", p.titre));
+      const dr = el("div", "montant"); const an = el("button", "lien", "Annuler"); an.onclick = () => decider({ id: p.id, annuler: true }); dr.appendChild(an); l.appendChild(dr);
+      const bas = el("div", "bas");
+      const choisie = (p.options || []).find(o => o.id === r.choix_id) || {};
+      const plusTard = choisie.pas_avant && versDate(choisie.pas_avant) > new Date() ? choisie.pas_avant : null;
+      const e = el("div", "etats"); e.appendChild(el("span", "r", r.choix || "Note"));
+      e.appendChild(el("span", "q", r._attente ? "Pas encore envoyée, gardée sur cet appareil" : f && f.date === r.date ? (f.etat === "impossible" ? "Le bot n'a rien pu préparer" : f.etat === "partiel" ? "Préparé en partie" : "Préparé, à relire et envoyer") : r.type === "demande" ? (plusTard ? "Le bot s'en occupera le " + jour(plusTard, true) : "Le bot s'en occupe") : "Noté"));
+      bas.appendChild(e);
+      if (r.note) bas.appendChild(el("div", "sous", "Ta note : " + r.note));
+      if (f && f.resultat) bas.appendChild(el("div", "sous", "Résultat : " + f.resultat));
+      if (f && (f.etapes || []).length) { const ol = el("ol", "etapes faites");
+        f.etapes.forEach(x => { const li = el("li"); li.appendChild(el("b", "e-" + cle(x.etat), x.etat || "")); li.appendChild(document.createTextNode(" " + (x.libelle || "")));
+          if (x.detail) li.appendChild(el("small", null, x.detail));
+          if (x.lien) { const b = el("button", "lien-ext", "Ouvrir le brouillon"); b.type = "button";
+            b.onclick = () => MOBILE ? AdminMobile.ouvrir(x.lien) : poster("/api/ouvrir", { url: x.lien }).catch(e => alerteLocale(e.message)); li.appendChild(b); }
+          ol.appendChild(li); });
+        bas.appendChild(ol); }
+      if (f && f.preuve) { const pr = el("div", "preuve"); pr.appendChild(icone("coche")); pr.appendChild(el("span", null, f.preuve)); bas.appendChild(pr); }
+      const quandR = versDate(r.date); if (quandR) bas.appendChild(el("div", "preuve-simple", "Répondu le " + quandR.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " à " + quandR.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })));
+      l.appendChild(bas); pr.appendChild(l); });
+    s.appendChild(pr);
+  }
+  if ((d.non_verifie || []).length) bloc(s, "Ce qui n'a pas pu être vérifié", d.non_verifie, i => ligne({ titre: "", sous: i }), "");
+
+  // Ventes
+  s = sec("ventes", "Ventes");
+  bloc(s, "Factures en cours", v.factures, i => ligne({ titre: [i.numero, i.client].filter(Boolean).join(" · "), montant: euro(i.montant),
+    sousMontant: i.echeance ? "échéance " + jour(i.echeance) : null, etats: { qonto: i.etat_qonto, reel: i.etat_reel }, action: i.action, preuve: i.preuve }), "Aucune facture en cours.");
+  bloc(s, "Devis en attente", v.devis, i => ligne({ titre: [i.numero, i.client].filter(Boolean).join(" · "), montant: euro(i.montant),
+    sousMontant: i.expire ? "expire le " + jour(i.expire) : null, etats: { qonto: i.etat_qonto, reel: i.etat_reel }, action: i.action, preuve: i.preuve }), "Aucun devis en attente.");
+  // Achats
+  s = sec("achats", "Achats");
+  const js = parDate(d.justificatifs).sort((a, b) => (cle(a.etat).startsWith("manquant") ? 0 : 1) - (cle(b.etat).startsWith("manquant") ? 0 : 1));
+  bloc(s, "Transactions sans pièce", js, i => ligne({ avecDate: true, date: i.date, titre: i.fournisseur, badge: i.etat, montant: euro(i.montant),
+    sous: i.ou ? "Pièce : " + i.ou : null, preuve: i.preuve }), "Aucun justificatif manquant.");
+  bloc(s, "Charges à venir", parDate(t.sorties), i => ligne({ avecDate: true, date: i.date, titre: i.libelle, badge: i.certitude,
+    montant: vide(i.montant) ? "non chiffré" : "− " + euro(i.montant), preuve: i.preuve }), "Aucune charge connue.");
+  s.appendChild(el("p", "avenir", "À venir dans ce module : fournisseurs et abonnements récurrents."));
+
+  // Pièces : photo d'une facture (téléphone) et suivi de ce que le bot en a fait
+  s = sec("pieces", "Pièces");
+  depot(s);
+  if (!MOBILE) bandeau(s, "La photo d'une facture se prend dans l'app du téléphone. Ici, tu suis ce qui a été reçu.", true);
+  listePieces(s, d._pieces || []);
+  if (manquants) { const b = el("button", "lien", pl(manquants, "transaction") + " sans pièce dans Qonto"); b.type = "button"; b.onclick = () => aller("achats"); s.appendChild(b); }
+
+  // Fiscal et social
+  s = sec("fiscal", "Fiscal et social");
+  bloc(s, "Échéances fiscales et sociales", fiscales, i => ligne({ avecDate: true, date: i.date, titre: i.objet, badge: i.certitude,
+    montant: vide(i.montant) ? "non chiffré" : euro(i.montant), sous: i.source ? "Source : " + i.source : null }), "Aucune échéance fiscale ou sociale connue.");
+  (soc.sections || []).filter(x => FISCAL.test(x.titre || "")).forEach(x => fiche(s, { titre: "Régime et interlocuteurs", lignes: x.lignes }));
+  s.appendChild(el("p", "avenir", "À venir dans ce module : montants lus sur les avis officiels, suivi de la TVA, de la CFE, de l'impôt sur les sociétés et de l'URSSAF."));
+
+  // Projets
+  s = sec("projets", "Projets");
+  bloc(s, "Prestations à facturer", parDate((v.a_facturer || []).map(i => Object.assign({ date: i.date_prestation }, i))), i => ligne({ avecDate: true, date: i.date_prestation,
+    titre: [i.client, i.objet].filter(Boolean).join(" · "), montant: i.montant === null || i.montant === undefined ? "" : euro(i.montant), action: i.action, preuve: i.preuve }), "Rien à facturer.");
+
+  s.appendChild(el("p", "avenir", "À venir dans ce module : une fiche par spectacle (dates, devis, facture, encaissé, reste à faire)."));
+
+  // Échéances : un seul calendrier pour tout ce qui a une date
+  s = sec("echeances", "Échéances");
+  const tranche = (titre, f, siVide) => { const xs = agenda.filter(f); if (!xs.length && !siVide) return;
+    bloc(s, titre, xs, a => ligne({ avecDate: true, date: a.date, titre: a.titre, badge: a.type,
+      montant: vide(a.montant) ? "" : (a.signe || "") + euro(a.montant), classeMontant: a.plus ? "plus" : "", sousMontant: a.certitude || null, sous: a.sous }), siVide); };
+  tranche("Dans les 7 jours", a => a.dans >= 0 && a.dans <= 7, "Rien dans les 7 jours.");
+  tranche("Dans les 30 jours", a => a.dans > 7 && a.dans <= 30, "Rien de plus dans les 30 jours.");
+  tranche("Plus tard", a => a.dans > 30);
+  tranche("Dates passées", a => a.dans < 0);
+
+  // Société
+  s = sec("societe", "Société");
+  if (!(soc.sections || []).length) bandeau(s, "La fiche de la société n'existe pas encore (Administration/societe.json).", true);
+  (soc.sections || []).forEach(x => fiche(s, x));
+
+  // Robots
+  s = sec("robots", "Robots");
+  bloc(s, "Tâches planifiées", robots, r => { const q = versDate(r.dernier);
+    return ligne({ titre: r.nom, badge: r.etat, montant: q ? q.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "—",
+      sousMontant: q ? "à " + q.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "aucune trace",
+      sous: [r.role, r.rythme ? r.rythme + "." : null].filter(Boolean).join(" "), preuve: r.detail }); }, "Aucun robot suivi.");
+  s.appendChild(el("p", "avenir", "L'app lit la trace que chaque robot laisse sur le Mac. Elle ne lance rien et ne corrige rien."));
+
+  // Accueil : le solde, ce qui attend, puis une ligne par rubrique
+  s = sec("accueil", "Tableau de bord");
+  avertir(s);
+  blocSolde(s, false);
+  const proch = agenda.find(a => a.dans >= 0), prochF = fiscales.find(e => { const x = versDate(e.date); return x && x >= aujourdhui(); });
+  if (enAttente.length) { const h2 = el("h2", null, "À traiter en premier"); h2.appendChild(el("span", "compte", enAttente.length)); s.appendChild(h2);
+    const premiers = el("div", "panneau lignes"); enAttente.slice(0, 3).forEach(p => premiers.appendChild(point(p))); s.appendChild(premiers);
+    if (enAttente.length > 3) { const tout = el("button", "lien", "Voir les " + enAttente.length + " points à décider"); tout.type = "button"; tout.onclick = () => aller("decider"); s.appendChild(tout); } }
+  const RACCOURCIS = [
+    ["ventes", court(somme(v.factures)), pl((v.factures || []).length, "facture") + " en cours, " + (v.devis || []).length + " devis en attente"],
+    ["achats", String(manquants), manquants > 1 ? "Justificatifs manquants" : "Justificatif manquant"],
+    ["echeances", proch ? jour(proch.date) : "—", proch ? proch.titre : "Rien à venir"],
+    ["fiscal", prochF ? jour(prochF.date) : "—", prochF ? prochF.objet : "Aucune échéance connue"],
+    ["projets", String((v.a_facturer || []).length), (v.a_facturer || []).length > 1 ? "Prestations à facturer ou à vérifier" : "Prestation à facturer ou à vérifier"],
+    ["robots", robots.length ? (robots.length - robotsKo) + " sur " + robots.length : "—", !robots.length ? "Aucun robot suivi" : robotsKo ? robotsKo + " en retard ou en erreur" : "Tous à jour", robotsKo > 0]
+  ];
+  s.appendChild(el("h2", null, "Vue d'ensemble")); const liste = el("div", "panneau");
+  RACCOURCIS.forEach(([id, valeur, note, alerte]) => { const b = el("button", "raccourci"); b.type = "button"; b.appendChild(icone(id));
+    const corps = el("span"); corps.appendChild(el("span", "nom", NOMS[id])); corps.appendChild(el("span", "note" + (alerte ? " alerte" : ""), note)); b.appendChild(corps);
+    b.appendChild(el("span", "val", valeur));
+    const fl = el("span"); fl.innerHTML = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; b.appendChild(fl.firstChild);
+    b.onclick = () => aller(id); liste.appendChild(b); });
+  s.appendChild(liste);
+  if ((d._pieces || []).length) { listePieces(s, d._pieces.slice(0, 3), "Dernières pièces envoyées");
+    if (d._pieces.length > 3) { const tout = el("button", "lien", "Voir toutes les pièces"); tout.type = "button"; tout.onclick = () => aller("pieces"); s.appendChild(tout); } }
+}
+
+async function charger() {
+  if (MOBILE) return AdminMobile.charger();
+  try { const r = await fetch("/api/donnees", { cache: "no-store" }); const txt = await r.text();
+    if (txt !== derniere) { derniere = txt; rendre(JSON.parse(txt)); }
+  } catch (e) { rendre({ erreur: "Impossible de lire les données : " + e }); }
+}
+charger();
+setInterval(charger, 60000);
+window.addEventListener("focus", charger);
+let attente; window.addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => donnees && rendre(donnees), 150); });
+</script>
+</body>
+</html>
